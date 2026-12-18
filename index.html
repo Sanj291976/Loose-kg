@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dal & Sugar Quantity Book</title>
+<style>
+:root{--navy:#173b68;--blue:#dceafb;--yellow:#fff2c9;--green:#e0f1df;--line:#c9ced6;--ink:#17202c}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:var(--ink);font-family:Arial,sans-serif}
+header{background:var(--navy);color:white;padding:18px 15px}
+h1{font-size:23px;margin:0 0 6px;letter-spacing:.4px}header p{margin:0;font-size:13px;color:#e3edf8}
+main{max-width:1100px;margin:auto;padding:12px}
+.panel{background:white;border:1px solid #dfe5ed;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 2px 8px #102b4b0b}
+.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:end}
+.field{flex:1;min-width:120px}.field label{display:block;font-size:11px;font-weight:800;color:#58677a;margin-bottom:5px}
+input,select,button{font:inherit;border:1px solid #cbd4df;border-radius:8px;padding:9px;background:white;color:var(--ink)}
+button{background:#e8eef7;font-weight:700;cursor:pointer;border:0}
+button.primary{background:var(--navy);color:white}
+.tabs{display:flex;gap:7px;margin-top:12px}.tabs button{flex:1;padding:11px 5px}.tabs button.active{background:var(--navy);color:white}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.sum{padding:10px;border-radius:9px;font-size:12px;font-weight:700}.sum strong{display:block;font-size:19px;margin-top:3px}
+.sum.dal{background:var(--yellow)}.sum.sugar{background:var(--green)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
+th,td{border:1px solid var(--line);padding:7px 6px;text-align:center}
+th{background:#eaf0f7;font-weight:800}th.namehead{background:#fff2c9}th.dalhead{background:#fff0c4}th.sugarhead{background:#e1f0df}
+td.namecell{text-align:left;min-width:180px}td input{width:100%;padding:7px 5px;border-radius:6px}
+td .kg{max-width:80px;text-align:right}td .nameinput{text-align:left;min-width:165px}
+.calc{font-weight:800;white-space:nowrap}.dalcalc{background:#fffaf0}.sugarcalc{background:#f4faf2}
+tfoot td{font-weight:800;background:#e6edf8;font-size:13px}
+.note{font-size:11px;color:#627084;line-height:1.45;margin:9px 0 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{padding:10px 12px}
+@media(max-width:560px){main{padding:8px}.panel{padding:9px}h1{font-size:20px}.tabs button{font-size:12px}.summary{gap:6px}.sum{padding:8px}.sum strong{font-size:17px}}
+@media print{header{padding:10px}body{background:white}.panel.controlsPanel,.actionsPanel,.tabs{display:none!important}main{max-width:none;padding:0}.panel{box-shadow:none;border:0;padding:0}.tablewrap{overflow:visible}table{min-width:0;font-size:10px}th,td{padding:4px}td input{border:0;padding:0;font-size:10px}td .nameinput{min-width:0}.note{font-size:9px}}
+</style></head>
+<body>
+<header><h1 id="heading">ROHMORIA GPSS</h1><p id="subheading">Dal & Sugar Quantity • 30 kg per bag</p></header>
+<main>
+<section class="panel controlsPanel">
+ <div class="controls">
+  <div class="field"><label>MONTH</label><select id="month"></select></div>
+  <div class="field"><label>YEAR</label><select id="year"></select></div>
+  <div class="field"><label>BAG SIZE</label><input value="30 kg" disabled></div>
+ </div>
+ <div class="tabs" id="tabs">
+  <button data-soc="BOKUL">BOKUL</button><button data-soc="ROHMORIA" class="active">ROHMORIA</button><button data-soc="DWCCS">DWCCS</button>
+ </div>
+ <div class="summary">
+  <div class="sum dal">TOTAL DAL <strong id="dalTotal">0 kg</strong><span id="dalBreak">0 bags + 0 kg</span></div>
+  <div class="sum sugar">TOTAL SUGAR <strong id="sugarTotal">0 kg</strong><span id="sugarBreak">0 bags + 0 kg</span></div>
+ </div>
+</section>
+<section class="panel">
+ <div class="controls" style="justify-content:space-between;margin-bottom:10px">
+  <div><strong id="listTitle">ROHMORIA GPSS — Quantity Entry</strong><div class="note">Enter quantity in kg. Bags and loose kg calculate automatically.</div></div>
+  <button class="primary" id="addRow">+ Add FPS</button>
+ </div>
+ <div class="tablewrap">
+ <table>
+  <thead><tr><th rowspan="2">SL</th><th rowspan="2" class="namehead">FPS Name</th><th colspan="3" class="dalhead">DAL</th><th colspan="3" class="sugarhead">SUGAR</th></tr>
+  <tr><th class="dalhead">Kg</th><th class="dalhead">Bags</th><th class="dalhead">Loose</th><th class="sugarhead">Kg</th><th class="sugarhead">Bags</th><th class="sugarhead">Loose</th></tr></thead>
+  <tbody id="rows"></tbody>
+  <tfoot><tr><td></td><td style="text-align:left">TOTAL</td><td id="tdKg">0</td><td id="tdBags">0</td><td id="tdLoose">0</td><td id="tsKg">0</td><td id="tsBags">0</td><td id="tsLoose">0</td></tr></tfoot>
+ </table></div>
+ <p class="note">Bags = full 30 kg bags. Loose = remaining kg. Quantity boxes are editable; bags and loose are calculated, not typed. Changes auto-save on this device/browser.</p>
+</section>
+<section class="panel actionsPanel">
+ <div class="actions">
+  <button class="primary" onclick="window.print()">Print / Save PDF</button>
+  <button id="backup">Backup data</button>
+  <button id="restoreBtn">Restore backup</button><input id="restoreFile" type="file" accept="application/json" hidden>
+  <button id="reset">Reset this society/month</button>
+ </div>
+ <p class="note">Use Backup data to keep a copy or move your records to another phone. Browser data is not automatically shared between devices.</p>
+</section>
+</main>
+<script>
+const seed={
+ BOKUL:["JADAB DUTTA","DIPANKAR SAIKIA","DILIP SAIKIA","NARJIT BORA","RAMESH SAIKIA","PRADIP KUMAR DAS","PROBHAT SAIKIA","DIBYAJYOTI SAIKIA","PANKAJ KUMAR SAIKIA","MANOJ KUMAR DAS","CHAINA DAS","BISWAJIT DAS","BIDYUT SAIKIA","PRANAB SAIKIA","MINTU SAIKIA","ANIL SAIKIA","GAUTAM SAIKIA","KAMAL DAS","DIPAK DAS","HEMANTA SAIKIA","JAYANTA DAS","BHUPEN SAIKIA","RABIN DAS","MUKUNDA SAIKIA","SURESH SAIKIA","NABIN SAIKIA","BIPUL DAS","PRANJIT SAIKIA","MONIKA SAIKIA","MONUJ GOGOI"],
+ ROHMORIA:["JADAB DUTTA","SUSHIL SAIKIA","DURLOV GOGOI","LAMBHESWAR CHATRADHARA","JURAN DAS","RANJAN DUTTA","SUKUMA DAS","ANESWAR DAS","MIRA KURMI","AMIO GOHAIN","PRABIN SAIKIA","KANAKLATA SAIKIA","GOHEN GOGOI","PUNARAM KOUCH","NUMAL DANGORIA","PRABITRA GOHAIN","KAMESWAR CHETIA","DIPEN GOGOI","REZINA MURAH","M/S PARAMANANDA ENTERPRISE","SOBHA KESHARI","SUBAL KOIRI","UTPAL GOGOI","GHANAKANTA DUTTA","ATMARAM AGARWALA","JUWALA PRASAD DHAMUKA","REZINA BEGUM","DEEPJYOTI DAS","SUMADHAR DUTTA","BINU BARUAH"],
+ DWCCS:["SAMIR KR DEY","UTPAL SENGUPTA","M/S REE ENTERPRISE (KHAGEN SONOWAL)","NOOR RAHIM","MOLOY KANTI CHAKRABORTY","SRI MUKUNDA DAS","KRISHNA DEY","M/S LAXMI ENTERPRIESE","RAILWAY CONSUMER CO OP SOCIETY DBR","KRISHNA & BISHNU DEBNATH","PRAKASH SHARMA"]
+};
+const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const $=id=>document.getElementById(id);
+months.forEach((m,i)=>$("month").add(new Option(m,i)));
+$("month").value=11;
+for(let y=2026;y<=2035;y++)$("year").add(new Option(y,y));
+$("year").value=2026;
+let society="ROHMORIA", data={};
+const key=()=>`dalSugarQty_${$("year").value}_${$("month").value}_${society}`;
+function load(){try{return JSON.parse(localStorage.getItem(key()))||seed[society].map(name=>({name,dal:"",sugar:""}))}catch(e){return seed[society].map(name=>({name,dal:"",sugar:""}))}}
+function save(){localStorage.setItem(key(),JSON.stringify(data[society]));}
+function calc(v){let n=Math.max(0,Math.floor(Number(v)||0));return [Math.floor(n/30),n%30,n]}
+function render(){
+ $("heading").textContent=society==="BOKUL"?"BOKUL SS LTD":society==="DWCCS"?"DWCCS":"ROHMORIA GPSS";
+ $("subheading").textContent=`Dal & Sugar Quantity • ${months[+$("month").value]} ${$("year").value} • 30 kg per bag`;
+ $("listTitle").textContent=$("heading").textContent+" — Quantity Entry";
+ document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.soc===society));
+ if(!data[society])data[society]=load();
+ const body=$("rows");body.innerHTML="";
+ data[society].forEach((r,i)=>{
+  const d=calc(r.dal),s=calc(r.sugar),tr=document.createElement("tr");
+  tr.innerHTML=`<td>${i+1}</td><td class="namecell"><input class="nameinput" aria-label="FPS name" value="${esc(r.name)}" data-i="${i}" data-k="name"></td>
+  <td><input class="kg" inputmode="numeric" type="number" min="0" step="1" placeholder="kg" value="${esc(r.dal)}" data-i="${i}" data-k="dal"></td><td class="calc dalcalc">${d[0]}</td><td class="calc dalcalc">${d[1]}</td>
+  <td><input class="kg" inputmode="numeric" type="number" min="0" step="1" placeholder="kg" value="${esc(r.sugar)}" data-i="${i}" data-k="sugar"></td><td class="calc sugarcalc">${s[0]}</td><td class="calc sugarcalc">${s[1]}</td>`;
+  body.appendChild(tr);
+ });
+ totals();
+}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function totals(){
+ let dk=0,sk=0;data[society].forEach(r=>{dk+=calc(r.dal)[2];sk+=calc(r.sugar)[2]});
+ const db=Math.floor(dk/30),sb=Math.floor(sk/30),dl=dk%30,sl=sk%30;
+ $("dalTotal").textContent=dk.toLocaleString()+" kg";$("dalBreak").textContent=`${db} bags + ${dl} kg`;
+ $("sugarTotal").textContent=sk.toLocaleString()+" kg";$("sugarBreak").textContent=`${sb} bags + ${sl} kg`;
+ $("tdKg").textContent=dk.toLocaleString();$("tdBags").textContent=db;$("tdLoose").textContent=dl;
+ $("tsKg").textContent=sk.toLocaleString();$("tsBags").textContent=sb;$("tsLoose").textContent=sl;
+}
+$("rows").addEventListener("input",e=>{
+ const el=e.target;if(!el.dataset.k)return;const i=+el.dataset.i,k=el.dataset.k;
+ data[society][i][k]=el.value;save();
+ if(k==="dal"||k==="sugar"){const row=el.closest("tr"),vals=k==="dal"?calc(el.value):calc(data[society][i].dal),svals=k==="sugar"?calc(el.value):calc(data[society][i].sugar);
+ const cells=row.querySelectorAll("td");if(k==="dal"){cells[3].textContent=vals[0];cells[4].textContent=vals[1]}else{cells[6].textContent=svals[0];cells[7].textContent=svals[1]}totals();}
+});
+$("tabs").addEventListener("click",e=>{let b=e.target.closest("button[data-soc]");if(!b)return;society=b.dataset.soc;data[society]=load();render()});
+["month","year"].forEach(id=>$(id).addEventListener("change",()=>{data[society]=load();render()}));
+$("addRow").onclick=()=>{data[society].push({name:"",dal:"",sugar:""});save();render();};
+$("reset").onclick=()=>{if(confirm("Reset all quantities for "+society+" in "+months[+$("month").value]+" "+$("year").value+"?")){data[society]=seed[society].map(name=>({name,dal:"",sugar:""}));save();render();}};
+$("backup").onclick=()=>{let all={};for(const soc of Object.keys(seed)){all[soc]={};for(let y=2026;y<=2035;y++)for(let m=0;m<12;m++){let k=`dalSugarQty_${y}_${m}_${soc}`,v=localStorage.getItem(k);if(v)all[soc][`${y}-${m}`]=JSON.parse(v)}}const blob=new Blob([JSON.stringify(all,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="dal-sugar-quantity-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("restoreBtn").onclick=()=>$("restoreFile").click();
+$("restoreFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());for(const soc of Object.keys(obj))for(const ym of Object.keys(obj[soc])){let [y,m]=ym.split("-");localStorage.setItem(`dalSugarQty_${y}_${m}_${soc}`,JSON.stringify(obj[soc][ym]))}data[society]=load();render();alert("Backup restored.")}catch(err){alert("Could not read this backup file.")}e.target.value=""};
+data[society]=load();render();
+</script></body></html>
